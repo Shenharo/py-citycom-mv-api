@@ -34,25 +34,25 @@ local/run:
 ############################################
 
 docker/install: generate-default-env-file
-	docker-compose build ${APP_NAME}
+	docker compose build ${APP_NAME}
 
 docker/up:
-	docker-compose up -d
+	docker compose up -d
 
 docker/down:
-	docker-compose down --remove-orphans
+	docker compose down --remove-orphans
 
 docker/test:
-	docker-compose run ${APP_NAME} poetry run pytest --cov-report=html --cov-report xml:coverage.xml --cov-report=term --cov .
+	docker compose run ${APP_NAME} poetry run pytest --cov-report=html --cov-report xml:coverage.xml --cov-report=term --cov .
 
 docker/lint:
-	docker-compose run ${APP_NAME} poetry run ruff check .
+	docker compose run ${APP_NAME} poetry run ruff check .
 
 docker/lint/fix:
-	docker-compose run ${APP_NAME} poetry run ruff . --fix
+	docker compose run ${APP_NAME} poetry run ruff . --fix
 
 docker/run:
-	docker-compose run ${APP_NAME} poetry run python ${MAIN_ENTRYPOINT}
+	docker compose run ${APP_NAME} poetry run python ${MAIN_ENTRYPOINT}
 
 ####################################
 # DOCKER IMAGE COMMANDS
