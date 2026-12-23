@@ -24,6 +24,22 @@ def add_auth_bearer_to_headers(headers: dict[str, str], token: str) -> dict[str,
     headers["Authorization"] = f"Bearer {token}"
     return headers
 
+def describe_response(resp: ClientResponse, body: Any) -> str:
+    """
+    What a response was, for the log: its status and field names, never its values.
+
+    Responses carry access tokens and the customer's name, address, phone and email, and loguru
+    prints debug messages by default, so a logged body ends up in the application's log.
+    """
+    if isinstance(body, dict):
+        shape = f"fields {sorted(str(key) for key in body)}"
+    elif isinstance(body, list):
+        shape = f"{len(body)} items"
+    else:
+        shape = type(body).__name__
+    return f"status {resp.status}, {shape}"
+
+
 def parse_error_response(resp: ClientResponse, json_resp: dict[str, Any]):
     """
     A function to parse error responses from
@@ -60,7 +76,7 @@ async def send_get_request(
     except JSONDecodeError as ex:
         raise CitycomError(-1, f"Received invalid response from citycom API: {str(ex)}") from ex
 
-    logger.debug(f"HTTP GET Response: {json_resp}")
+    logger.debug(f"HTTP GET Response: {describe_response(resp, json_resp)}")
     if resp.status != http.HTTPStatus.OK:
         parse_error_response(resp, json_resp)
 
@@ -96,7 +112,7 @@ async def send_non_json_get_request(
     except JSONDecodeError as ex:
         raise CitycomError(-1, f"Received invalid response from citycom API: {str(ex)}") from ex
 
-    logger.debug(f"HTTP GET Response: {resp_content}")
+    logger.debug(f"HTTP GET Response: {describe_response(resp, resp_content)}")
 
     return resp_content
 
@@ -117,7 +133,6 @@ async def send_post_request(
             headers = session.timeout
 
         logger.debug(f"HTTP POST: {url}")
-        #logger.debug(f"HTTP Content: {data or json_data}")
 
         resp = await session.post(url=url, data=data, json=json_data, headers=headers, timeout=timeout)
 
@@ -129,7 +144,7 @@ async def send_post_request(
     except JSONDecodeError as ex:
         raise CitycomError(-1, f"Received invalid response from citycom API: {str(ex)}") from ex
 
-    logger.debug(f"HTTP POST Response: {json_resp}")
+    logger.debug(f"HTTP POST Response: {describe_response(resp, json_resp)}")
 
     if resp.status != http.HTTPStatus.OK:
         parse_error_response(resp, json_resp)

@@ -31,7 +31,6 @@ async def get_customer(session: ClientSession, token: JWT) -> Optional[CustomerI
     # sending get request and saving the response as response object
     response = await commons.send_get_request(session=session, url=USER_INFO_URL, headers=headers)
 
-    logger.debug(f"Response: {response}")
     return CustomerInformation.from_dict(response)
 
 
@@ -54,7 +53,6 @@ async def get_last_meter_reading(session: ClientSession, token: JWT, meter_id: s
         session=session, url=WATER_SUMMARY_URL.format(meter_id=meter_id), headers=headers
     )
 
-    logger.debug(f"Response: {response}")
     return MeterReadings.from_dict(response)
 
 async def get_active_alerts(session: ClientSession, token: JWT, meter_id: str) -> list[Alert]:
@@ -64,7 +62,6 @@ async def get_active_alerts(session: ClientSession, token: JWT, meter_id: str) -
         session=session, url=ACTIVE_ALERTS_URL.format(meter_id=meter_id), headers=headers
     )
 
-    logger.debug(f"Response: {response}")
     return parse_alerts(response)
 
 
@@ -73,7 +70,6 @@ async def get_alert_types(session: ClientSession, token: JWT) -> list[AlertType]
     headers = commons.add_auth_bearer_to_headers(HEADERS_WITH_AUTH, token.access_token)
     response = await commons.send_get_request(session=session, url=ALERT_TYPES_URL, headers=headers)
 
-    logger.debug(f"Response: {response}")
     return [AlertType.from_dict(item) for item in response or [] if isinstance(item, dict)]
 
 
@@ -95,7 +91,6 @@ async def get_historical_data(session: ClientSession, token: JWT, meter_id: str,
         headers=headers
     )
 
-    logger.debug(f"Response: {response}")
     consumption_history_data_list = [ConsumptionHistoryData.from_dict(item) for item in response]
     time_series = ConsumptionTimeSeries()
     time_series.from_consumption_history_data(consumption_history_data_list)

@@ -14,7 +14,7 @@ from citycom_mv_api.models.TimePeriodOptions import TimePeriodOptions
 
 
 async def main():
-    session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=False), timeout=aiohttp.ClientTimeout(total=10))
+    session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10))
     try:
         # Example of usage
         client = CityComMVClient("XXXX@citycom-mv.com", "YYY", session)
@@ -42,8 +42,6 @@ async def main():
             print("Token refreshed")
             await client.save_token_to_file(token_json_file)
 
-        print("access_token: " + token.access_token)
-        print("")
         print("get customer data example")
         print("")
 

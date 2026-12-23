@@ -2,6 +2,7 @@
 
 import datetime
 import json
+import os
 from typing import Optional, Union
 
 import aiofiles
@@ -90,11 +91,6 @@ async def manual_authorization(session: ClientSession, user_name, password: str)
     except TwoFactorRequiredError as err:
         code = await commons.read_user_input(f"{err.error}. Enter the code: ")
         jwt_token = await verify_2fa_code(session, err.challenge.pending_token, code)
-    logger.debug(
-        f"Access token: {jwt_token.access_token}\n"
-        f"Refresh token: {jwt_token.refresh_token}\n"
-        f"access_token: {jwt_token.access_token}"
-    )
     return jwt_token
 
 
@@ -107,9 +103,17 @@ async def refresh_token(session: ClientSession, token: JWT) -> Optional[JWT]:
     return JWT.from_dict(response)
 
 
+def _owner_only(path: str, flags: int) -> int:
+    """Open a file that only its owner can read, also when it already exists."""
+    descriptor = os.open(path, flags, 0o600)
+    if hasattr(os, "fchmod"):
+        os.fchmod(descriptor, 0o600)
+    return descriptor
+
+
 async def save_token_to_file(token: JWT, path: str = "token.json") -> None:
-    """Save token to file."""
-    async with aiofiles.open(path, mode="w", encoding="utf-8") as f:
+    """Save token to file, readable only by its owner."""
+    async with aiofiles.open(path, mode="w", encoding="utf-8", opener=_owner_only) as f:
         await f.write(json.dumps(token.to_dict()))
 
 
