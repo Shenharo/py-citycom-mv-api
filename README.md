@@ -15,7 +15,7 @@ from citycom_mv_api.citycom_mv_client import CityComMVClient
 from citycom_mv_api.login import LoginError
 from citycom_mv_api.models.exceptions import CitycomError
 
-session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=False), timeout=aiohttp.ClientTimeout(total=10))
+session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10))
 try:
     # Example of usage
     client = CityComMVClient("XXXX@citycom-mv.com", "YYY", session)
@@ -42,8 +42,6 @@ try:
     if token != new_token:
         print("Token refreshed")
         await client.save_token_to_file(token_json_file)
-
-    print("access_token: " + token.access_token)
 
     customer = await client.get_customer()
     print(customer)

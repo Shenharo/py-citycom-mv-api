@@ -1,4 +1,4 @@
-FROM python:3.11.0-slim-buster AS base
+FROM python:3.13-slim AS base
 
 WORKDIR /src
 
@@ -6,7 +6,7 @@ COPY pyproject.toml .
 RUN pip install poetry
 
 FROM base AS dependencies
-RUN poetry install --no-dev
+RUN poetry install --only main
 
 FROM base AS development
 RUN poetry install
